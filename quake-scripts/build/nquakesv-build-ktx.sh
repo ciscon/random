@@ -4,8 +4,6 @@
 gitrepo="https://github.com/QW-Group/ktx.git"
 gitbranch="master"
 
-
-
 #where our custom cflags/ldflags exists
 . /etc/profile
 export CFLAGS+=" -march=native "
@@ -13,7 +11,7 @@ export CFLAGS+=" -march=native "
 nquakesv_home="$HOME/nquakesv"
 
 function check_deps() {
-	deps="git pkill quakestat make gcc pkg-config cmake"
+	deps="git quakestat make gcc cmake"
 	missing=""
 	for dep in $deps;do
 		if ! hash $dep >/dev/null 2>&1;then
@@ -32,7 +30,7 @@ check_deps
 if [ $? -ne 0 ];then
 	if hash apt-get 2>/dev/null;then
 		echo "attempting to install necessary programs via sudo apt-get..."
-		sudo apt-get -qy install git procps qstat make gcc pkg-config cmake
+		sudo apt-get -qy install git qstat make gcc cmake
 		check_deps
 		if [ $? -ne 0 ];then
 			echo "couldn't find necessary programes, bailing out."
@@ -103,7 +101,7 @@ echo "configuring source..."
 if [ -f ./CMakeLists.txt ];then
 	mkdir -p build
 	cd build
-	cmake .. >/dev/null 2>&1
+	cmake .. -DKTX_DEPS_DIR="$nquakesv_home/build/ktx-deps" >/dev/null 2>&1
 	TARGETBUILD=
 else
 	chmod +x configure
@@ -144,6 +142,8 @@ echo "building..."
 nice make -j3 $TARGETBUILD >/dev/null 2>&1 && \
 	cp qwprogs.so "$nquakesv_home/ktx/qwprogs-${VERSION}-${REVISION}.so" && \
 	strip "$nquakesv_home/ktx/qwprogs-${VERSION}-${REVISION}.so" && \
-	ln -sf "qwprogs-${VERSION}-${REVISION}.so" "$nquakesv_home/ktx/qwprogs.so"
+	ln -sf "qwprogs-${VERSION}-${REVISION}.so" "$nquakesv_home/ktx/qwprogs.so" && \
+	cp csprogs.dat "$nquakesv_home/ktx/csprogs-${VERSION}-${REVISION}.dat" && \
+	ln -sf "csprogs-${VERSION}-${REVISION}.dat" "$nquakesv_home/ktx/csprogs.dat"
 
 echo "complete."
